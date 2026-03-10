@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tasuverse 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&family=Petit+Formal+Script&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blush:#F9C4CC;--blush2:#F4A7B3;--lav:#C9B8E8;--lav2:#B5A1D9;
+  --cream:#FFF5F0;--rose:#E8778A;--text:#4A2E38;--muted:#9B7A85;
+}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;min-height:100vh;cursor:none}
+
+/* CURSOR */
+#cur{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;width:13px;height:13px;border-radius:50%;background:var(--rose);transform:translate(-50%,-50%);box-shadow:0 0 14px var(--blush2);transition:width .2s,height .2s,background .2s}
+#cur.big{width:44px;height:44px;background:var(--lav);box-shadow:0 0 22px var(--lav)}
+.trail{position:fixed;pointer-events:none;border-radius:50%;z-index:9998;transform:translate(-50%,-50%)}
+
+/* CANVAS */
+#starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* BLOBS */
+.blob{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:1;animation:drift ease-in-out infinite alternate}
+.b1{width:580px;height:580px;background:#F9C4CC44;top:-150px;left:-180px;animation-duration:13s}
+.b2{width:480px;height:480px;background:#C9B8E844;bottom:-100px;right:-130px;animation-duration:16s}
+.b3{width:320px;height:320px;background:#F4A7B322;top:38%;left:38%;animation-duration:10s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(35px,22px) scale(1.09)}}
+
+/* PETALS */
+.petal-layer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.petal{position:absolute;opacity:0;animation:fall linear infinite}
+@keyframes fall{
+  0%  {transform:translateY(-20px) rotate(0deg) translateX(0);opacity:.85}
+  50% {transform:translateY(50vh) rotate(380deg) translateX(25px);opacity:.5}
+  100%{transform:translateY(110vh) rotate(720deg) translateX(-15px);opacity:0}
+}
+
+.page{position:relative;z-index:3}
+
+/* HERO */
+.hero{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;overflow:hidden}
+
+.ring{position:absolute;border-radius:50%;border:1px solid;pointer-events:none;top:50%;left:50%;animation:ringPulse ease-in-out infinite alternate}
+.r1{width:560px;height:560px;border-color:rgba(249,196,204,.25);transform:translate(-50%,-50%);animation-duration:6s}
+.r2{width:860px;height:860px;border-color:rgba(201,184,232,.14);transform:translate(-50%,-50%);animation-duration:9s;animation-delay:1.5s}
+.r3{width:1160px;height:1160px;border-color:rgba(244,167,179,.08);transform:translate(-50%,-50%);animation-duration:13s;animation-delay:3s}
+@keyframes ringPulse{from{transform:translate(-50%,-50%) scale(1);opacity:.5}to{transform:translate(-50%,-50%) scale(1.05);opacity:1}}
+
+.hero-eyebrow{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem;opacity:0;animation:bounceUp .9s .3s cubic-bezier(0.34,1.56,0.64,1) forwards}
+
+.hero-brand{font-family:'Petit Formal Script',cursive;font-size:clamp(4rem,14vw,10rem);line-height:1;margin-bottom:.5rem;opacity:0;animation:bounceUp 1s .5s cubic-bezier(0.34,1.56,0.64,1) forwards}
+.hero-brand span{background:linear-gradient(135deg,var(--rose),var(--lav2),var(--blush));background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradShift 5s ease-in-out infinite alternate}
+@keyframes gradShift{from{background-position:0% 50%}to{background-position:100% 50%}}
+
+.hero-divider{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--blush2),var(--lav),transparent);margin:1.8rem auto;border-radius:2px;opacity:0;animation:bounceUp .7s .95s forwards}
+
+.hero-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.1rem,2.5vw,1.9rem);font-weight:300;color:var(--muted);max-width:440px;line-height:1.6;opacity:0;animation:bounceUp .9s .75s cubic-bezier(0.34,1.56,0.64,1) forwards}
+
+.orbit-wrap{position:absolute;top:50%;left:50%;pointer-events:none;width:0;height:0}
+.orbit-item{position:absolute;font-size:1.5rem;animation:orbit linear infinite;transform-origin:center center}
+@keyframes orbit{from{transform:rotate(0deg) translateX(var(--r)) rotate(0deg)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:bounceUp .7s 1.5s forwards}
+.hero-scroll span{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.scroll-line{width:1px;height:44px;background:linear-gradient(to bottom,var(--blush2),transparent);animation:scrollAnim 1.9s ease-in-out infinite}
+@keyframes scrollAnim{0%,100%{transform:scaleY(1);opacity:.4}50%{transform:scaleY(1.3);opacity:1}}
+
+/* PORTALS */
+.portals-section{padding:clamp(5rem,10vw,9rem) 2rem;max-width:1160px;margin:0 auto}
+.section-label{font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:.6rem}
+.section-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(2rem,5vw,3.8rem);font-weight:300;color:var(--text);text-align:center;margin-bottom:4rem;line-height:1.2}
+.section-title em{color:var(--rose);font-style:normal}
+.portals-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.8rem}
+
+/* CARD */
+.portal-card{position:relative;border-radius:2.5rem;padding:2.2rem 2rem 2rem;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border:1.5px solid rgba(249,196,204,.35);overflow:hidden;text-decoration:none;color:inherit;display:block;cursor:none;opacity:0;transform:translateY(50px) scale(.95);transition:box-shadow .4s ease;transform-style:preserve-3d}
+.portal-card.visible{animation:cardPop .75s cubic-bezier(0.34,1.56,0.64,1) forwards}
+.portal-card:nth-child(2).visible{animation-delay:.1s}
+.portal-card:nth-child(3).visible{animation-delay:.2s}
+.portal-card:nth-child(4).visible{animation-delay:.3s}
+@keyframes cardPop{to{opacity:1;transform:translateY(0) scale(1)}}
+
+.portal-card::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.45) 50%,transparent 62%);transform:translateX(-100%);transition:transform .55s ease;pointer-events:none}
+.portal-card:hover::after{transform:translateX(100%)}
+.portal-card::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(249,196,204,.13),rgba(201,184,232,.16));opacity:0;transition:opacity .4s;pointer-events:none}
+.portal-card:hover::before{opacity:1}
+.portal-card:hover{box-shadow:0 28px 70px rgba(200,90,112,.13),0 8px 24px rgba(180,160,220,.1)}
+
+.card-glow{position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;filter:blur(55px);pointer-events:none;transition:transform .6s,opacity .4s;opacity:.65}
+.portal-card:hover .card-glow{transform:scale(1.45);opacity:1}
+
+.card-number{font-size:.6rem;letter-spacing:.25em;color:var(--muted);margin-bottom:.8rem;position:relative;z-index:1}
+.card-icon{font-size:2.8rem;display:block;margin-bottom:1rem;position:relative;z-index:1;animation:iconFloat 3.2s ease-in-out infinite}
+.portal-card:nth-child(2) .card-icon{animation-delay:.5s}
+.portal-card:nth-child(3) .card-icon{animation-delay:1s}
+.portal-card:nth-child(4) .card-icon{animation-delay:1.5s}
+@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-7px) rotate(-5deg)}}
+.portal-card:hover .card-icon{animation:iconBounce .5s cubic-bezier(0.34,1.56,0.64,1) forwards}
+@keyframes iconBounce{0%{transform:scale(1)}50%{transform:scale(1.4) rotate(-10deg)}100%{transform:scale(1.1) rotate(-4deg)}}
+
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--text);margin-bottom:.5rem;position:relative;z-index:1;line-height:1.2}
+.card-desc{font-size:.8rem;line-height:1.65;color:var(--muted);position:relative;z-index:1;margin-bottom:1.4rem}
+.card-link{display:inline-flex;align-items:center;gap:.45rem;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);position:relative;z-index:1;padding:.5rem 1.1rem;border-radius:2rem;background:rgba(232,119,138,.08);border:1px solid rgba(232,119,138,.2);transition:background .3s,gap .3s,box-shadow .3s}
+.portal-card:hover .card-link{background:rgba(232,119,138,.16);gap:.85rem;box-shadow:0 4px 18px rgba(232,119,138,.22)}
+.card-link svg{width:13px;height:13px;transition:transform .3s}
+.portal-card:hover .card-link svg{transform:translateX(5px)}
+
+.ripple{position:absolute;border-radius:50%;background:rgba(249,196,204,.55);transform:scale(0);animation:rippleOut .7s ease forwards;pointer-events:none;z-index:10}
+@keyframes rippleOut{to{transform:scale(5);opacity:0}}
+
+/* LOVE NOTE */
+.note-section{padding:clamp(6rem,14vw,11rem) 2rem;text-align:center;position:relative;overflow:hidden}
+.note-section::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(249,196,204,.2),rgba(201,184,232,.2))}
+.note-inner{position:relative;z-index:1;max-width:700px;margin:0 auto}
+.hearts-row{display:flex;justify-content:center;gap:.8rem;margin-bottom:2rem;font-size:1.4rem}
+.hearts-row span{display:inline-block;animation:heartbeat 1.6s ease-in-out infinite}
+.hearts-row span:nth-child(2){animation-delay:.25s;font-size:1.9rem}
+.hearts-row span:nth-child(3){animation-delay:.5s}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.note-quote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.5rem,4vw,2.9rem);font-weight:300;color:var(--text);line-height:1.55;margin-bottom:2.5rem}
+.nw{display:inline-block;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}
+.nw.show{opacity:1;transform:translateY(0)}
+.note-quote strong{font-style:normal;background:linear-gradient(135deg,var(--rose),var(--lav2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.note-sig{font-family:'Petit Formal Script',cursive;font-size:2rem;color:var(--muted);opacity:0;transition:opacity 1.2s}
+.note-sig.show{opacity:1}
+
+/* FOOTER */
+footer{padding:3rem 2rem;text-align:center;border-top:1px solid rgba(249,196,204,.3);background:linear-gradient(to bottom,transparent,rgba(249,196,204,.08))}
+footer p{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#88D4A4;margin-right:.5rem;animation:statusPulse 2s ease-in-out infinite}
+@keyframes statusPulse{0%,100%{box-shadow:0 0 0 0 rgba(136,212,164,.5)}50%{box-shadow:0 0 0 7px rgba(136,212,164,0)}}
+
+/* PARTICLES */
+.particle{position:fixed;pointer-events:none;border-radius:50%;z-index:9997;animation:particleFly ease-out forwards}
+@keyframes particleFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.float-heart{position:fixed;pointer-events:none;z-index:9996;font-size:1.3rem;animation:floatUp 1.3s ease forwards}
+@keyframes floatUp{0%{transform:translateY(0) scale(1) rotate(0deg);opacity:1}100%{transform:translateY(-90px) scale(.3) rotate(25deg);opacity:0}}
+
+@keyframes bounceUp{from{opacity:0;transform:translateY(28px) scale(.93)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+@media(max-width:700px){
+  .portals-grid{grid-template-columns:1fr}
+  .hero-brand{font-size:clamp(3rem,22vw,5rem)}
+  .r1,.r2,.r3{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<canvas id="starCanvas"></canvas>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+<div class="petal-layer" id="petalLayer"></div>
+
+<div class="page">
+
+  <section class="hero">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+    <div class="orbit-wrap" id="orbitWrap"></div>
+    <p class="hero-eyebrow">a little universe ✦ made just for you</p>
+    <h1 class="hero-brand"><span>Tasuverse</span></h1>
+    <div class="hero-divider"></div>
+    <p class="hero-tagline">Everything I made — for you, only you.</p>
+    <div class="hero-scroll">
+      <span>explore</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <section class="portals-section">
+    <p class="section-label">made with love</p>
+    <h2 class="section-title">Four little worlds,<br><em>all yours.</em></h2>
+    <div class="portals-grid">
+
+      <a class="portal-card" href="https://zankaiiii.github.io/tasmim-babopakhi/" target="_blank" rel="noopener">
+        <div class="card-glow" style="background:#F9C4CC"></div>
+        <span class="card-number">01 / 04</span>
+        <span class="card-icon">🌸</span>
+        <h3 class="card-title">tasmim babo</h3>
+        <p class="card-desc">My first site for you. Spent 3 months learning to make this for you honey. It's not perfect but here is where I started.</p>
+        <span class="card-link">Open <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="portal-card" href="https://zankaiiii.github.io/babo-im-yours-/" target="_blank" rel="noopener">
+        <div class="card-glow" style="background:#C9B8E8"></div>
+        <span class="card-number">02 / 04</span>
+        <span class="card-icon">💌</span>
+        <h3 class="card-title">kolija</h3>
+        <p class="card-desc">My second site for you. Conveying my emotions to you.</p>
+        <span class="card-link">Open <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="portal-card" href="https://zankaiiii.github.io/loveiswarv3/" target="_blank" rel="noopener">
+        <div class="card-glow" style="background:#F4A7B3"></div>
+        <span class="card-number">03 / 04</span>
+        <span class="card-icon">🎮</span>
+        <h3 class="card-title">love is war v3</h3>
+        <p class="card-desc">A game I made for you to lower your cortisol. Keep finishing me while not making it too easy. Made this to express my love — I will always keep coming back.</p>
+        <span class="card-link">Open <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="portal-card" href="https://zankaiiii.github.io/tasuflixv2/" target="_blank" rel="noopener">
+        <div class="card-glow" style="background:#B5A1D9"></div>
+        <span class="card-number">04 / 04</span>
+        <span class="card-icon">🎬</span>
+        <h3 class="card-title">Tasuflix</h3>
+        <p class="card-desc">A site I made with love for you. Enjoy your favorite movies and shows without annoying ads.</p>
+        <span class="card-link">Open <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="note-section" id="noteSection">
+    <div class="note-inner">
+      <div class="hearts-row"><span>🌸</span><span>💗</span><span>🌸</span></div>
+      <p class="note-quote" id="noteQuote"></p>
+      <p class="note-sig" id="noteSig">— with love</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><span class="status-dot"></span>tasuverse &nbsp;·&nbsp; always online for you &nbsp;·&nbsp; made with 🌸</p>
+  </footer>
+</div>
+
+<script>
+// ══════════════════════════════════
+// AUDIO ENGINE — Web Audio API
+// ══════════════════════════════════
+let audioCtx = null;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function tone(freq, type='sine', dur=0.18, vol=0.15, delay=0){
+  try{
+    const c=getCtx(), osc=c.createOscillator(), g=c.createGain();
+    osc.connect(g); g.connect(c.destination);
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq, c.currentTime+delay);
+    osc.frequency.exponentialRampToValueAtTime(freq*1.3, c.currentTime+delay+dur*.5);
+    g.gain.setValueAtTime(0, c.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol, c.currentTime+delay+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime+delay+dur);
+    osc.start(c.currentTime+delay);
+    osc.stop(c.currentTime+delay+dur+0.05);
+  }catch(e){}
+}
+
+// Welcome jingle — plays on first tap/click
+function jingleWelcome(){
+  [523,659,784,1047,784,880,1047].forEach((f,i)=>tone(f,'sine',.22,.13,i*.09));
+}
+
+// Cute chime on card click
+function jingleChime(){
+  [523,659,784,1047].forEach((f,i)=>tone(f,'sine',.2,.15,i*.07));
+}
+
+// Soft double-pop on cursor move (throttled)
+function jinglePop(){
+  tone(880,'sine',.09,.05);
+  tone(1100,'sine',.07,.04,.05);
+}
+
+// Ascending sparkle on hover
+function jingleHover(){
+  tone(440,'sine',.1,.07);
+  tone(554,'sine',.09,.06,.06);
+  tone(659,'sine',.08,.05,.12);
+}
+
+// Heart chime on general click
+function jingleHeart(){
+  tone(698,'sine',.14,.16);
+  tone(880,'sine',.11,.12,.07);
+  tone(1047,'sine',.09,.09,.14);
+}
+
+// Word reveal tick
+function jingleTick(){
+  tone(600+Math.random()*400,'sine',.07,.04);
+}
+
+// ══════════════════════════════════
+// AUDIO UNLOCK (mobile needs gesture)
+// ══════════════════════════════════
+let welcomed=false;
+function unlockAndWelcome(){
+  if(welcomed) return;
+  welcomed=true;
+  try{ getCtx().resume().then(jingleWelcome); }catch(e){}
+  document.removeEventListener('click',unlockAndWelcome);
+  document.removeEventListener('touchstart',unlockAndWelcome);
+}
+document.addEventListener('click',unlockAndWelcome);
+document.addEventListener('touchstart',unlockAndWelcome,{passive:true});
+
+// ══════════════════════════════════
+// CURSOR + TRAIL
+// ══════════════════════════════════
+const cur=document.getElementById('cur');
+let mx=0,my=0;
+const trailCount=9;
+const trailEls=[];
+const trailColors=['#F9C4CC','#F4A7B3','#C9B8E8','#B5A1D9','#E8778A','#FDE8EE','#C9B8E8','#F9C4CC','#F4A7B3'];
+for(let i=0;i<trailCount;i++){
+  const t=document.createElement('div');
+  t.className='trail';
+  const s=Math.max(3,11-i);
+  t.style.cssText=`width:${s}px;height:${s}px;background:${trailColors[i]};opacity:${0.7-i*.06};transition:left ${.05+i*.025}s ease,top ${.05+i*.025}s ease`;
+  document.body.appendChild(t);
+  trailEls.push(t);
+}
+
+let lastMoveSnd=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+  trailEls.forEach((t,i)=>setTimeout(()=>{t.style.left=mx+'px';t.style.top=my+'px';},i*16));
+  const now=Date.now();
+  if(now-lastMoveSnd>200){ lastMoveSnd=now; if(welcomed) jinglePop(); }
+});
+
+document.querySelectorAll('a').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cur.classList.add('big'); if(welcomed) jingleHover(); });
+  el.addEventListener('mouseleave',()=>cur.classList.remove('big'));
+});
+
+// ══════════════════════════════════
+// STARFIELD
+// ══════════════════════════════════
+const canvas=document.getElementById('starCanvas');
+const ctx2=canvas.getContext('2d');
+function resizeCv(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+resizeCv(); window.addEventListener('resize',resizeCv);
+
+const stars=[];
+for(let i=0;i<130;i++) stars.push({
+  x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight,
+  r:.3+Math.random()*1.7, a:Math.random(), da:(Math.random()-.5)*.014,
+  color:['#F9C4CC','#C9B8E8','#F4A7B3','#ffffff'][i%4]
+});
+(function tick(){
+  ctx2.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s=>{
+    s.a+=s.da; if(s.a>1||s.a<0) s.da*=-1;
+    ctx2.beginPath(); ctx2.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx2.fillStyle=s.color; ctx2.globalAlpha=s.a*.5; ctx2.fill();
+  });
+  ctx2.globalAlpha=1; requestAnimationFrame(tick);
+})();
+
+// ══════════════════════════════════
+// PETALS
+// ══════════════════════════════════
+const pLayer=document.getElementById('petalLayer');
+const pColors=['#F9C4CC','#C9B8E8','#F4A7B3','#B5A1D9','#FDE8EE','#F2D0E0'];
+for(let i=0;i<30;i++){
+  const p=document.createElement('div'); p.className='petal';
+  const s=7+Math.random()*12;
+  p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s*1.4}px;background:${pColors[i%pColors.length]};border-radius:50% 0 50% 0;animation-duration:${7+Math.random()*12}s;animation-delay:${-Math.random()*15}s`;
+  pLayer.appendChild(p);
+}
+
+// ══════════════════════════════════
+// ORBITING EMOJIS
+// ══════════════════════════════════
+const orbitEmojis=['🌸','💗','✨','🦋','🌙','💫','🌷','💝'];
+const ow=document.getElementById('orbitWrap');
+orbitEmojis.forEach((e,i)=>{
+  const el=document.createElement('div'); el.className='orbit-item';
+  const r=150+Math.floor(i/4)*90;
+  el.style.cssText=`--r:${r}px;animation-duration:${13+i*2.5}s;animation-delay:${-i*2}s;margin-top:-${r/2}px`;
+  el.textContent=e; ow.appendChild(el);
+});
+
+// ══════════════════════════════════
+// CARD INTERACTIONS
+// ══════════════════════════════════
+const cards=document.querySelectorAll('.portal-card');
+const cardObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); cardObs.unobserve(e.target); }});
+},{threshold:.15});
+cards.forEach(c=>cardObs.observe(c));
+
+cards.forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`translateY(-10px) scale(1.02) rotateX(${-y*8}deg) rotateY(${x*8}deg)`;
+    card.style.transition='transform .1s ease,box-shadow .4s';
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform=''; card.style.transition='transform .5s cubic-bezier(.25,.46,.45,.94),box-shadow .4s';
+  });
+  card.addEventListener('click',e=>{
+    // ripple
+    const r=card.getBoundingClientRect();
+    const rip=document.createElement('div'); rip.className='ripple';
+    const sz=Math.max(r.width,r.height);
+    rip.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;
+    card.appendChild(rip); setTimeout(()=>rip.remove(),700);
+    burst(e.clientX,e.clientY);
+    if(welcomed) jingleChime();
+  });
+});
+
+// ══════════════════════════════════
+// CLICK ANYWHERE
+// ══════════════════════════════════
+let lastClick=0;
+document.addEventListener('click',e=>{
+  if(e.target.closest('.portal-card')) return;
+  const now=Date.now(); if(now-lastClick<250) return; lastClick=now;
+  floatEmoji(e.clientX,e.clientY);
+  if(welcomed) jingleHeart();
+});
+document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  floatEmoji(t.clientX,t.clientY);
+  if(welcomed) jingleHeart();
+},{passive:true});
+
+// ══════════════════════════════════
+// HELPERS: burst + float
+// ══════════════════════════════════
+function burst(x,y){
+  const cols=['#F9C4CC','#C9B8E8','#F4A7B3','#B5A1D9','#E8778A','#fff'];
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div'); p.className='particle';
+    const sz=5+Math.random()*9;
+    const a=Math.random()*Math.PI*2, d=60+Math.random()*110;
+    p.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${cols[i%cols.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-duration:${.5+Math.random()*.4}s`;
+    document.body.appendChild(p); setTimeout(()=>p.remove(),1000);
+  }
+  for(let i=0;i<3;i++) floatEmoji(x+(-25+Math.random()*50),y,i*0.1);
+}
+
+function floatEmoji(x,y,delay=0){
+  const emojis=['💗','🌸','✨','💫','🦋','🌷'];
+  const h=document.createElement('div'); h.className='float-heart';
+  h.style.cssText=`left:${x}px;top:${y}px;animation-delay:${delay}s`;
+  h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  document.body.appendChild(h); setTimeout(()=>h.remove(),1500);
+}
+
+// ══════════════════════════════════
+// LOVE NOTE — word-by-word reveal
+// ══════════════════════════════════
+const noteRaw=`"I don't know if you'll notice how much time went into each one. But I hope you feel it — that every pixel was just for you."`;
+const noteEl=document.getElementById('noteQuote');
+const noteSig=document.getElementById('noteSig');
+noteEl.innerHTML=noteRaw.split(' ').map(w=>{
+  const strong=['just','for','you."'].includes(w);
+  return `<span class="nw">${strong?`<strong>${w}</strong>`:w}</span>`;
+}).join(' ');
+const wordEls=noteEl.querySelectorAll('.nw');
+
+const noteObs=new IntersectionObserver(entries=>{
+  if(!entries[0].isIntersecting) return;
+  wordEls.forEach((w,i)=>setTimeout(()=>{
+    w.classList.add('show');
+    if(i%5===0 && welcomed) jingleTick();
+  },i*75));
+  setTimeout(()=>{ noteSig.classList.add('show'); if(welcomed) jingleHeart(); },wordEls.length*75+500);
+  noteObs.disconnect();
+},{threshold:.3});
+noteObs.observe(document.getElementById('noteSection'));
+</script>
+</body>
+</html>
